@@ -1,0 +1,1876 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reporte Ejecutivo de Monitoreo — Omnifish</title>
+  <style>
+    :root {
+      --navy: #0d2740;
+      --navy-text: #0e263d;
+      --blue: #1d6f9e;
+      --blue-bright: #166d9b;
+      --teal: #007c7a;
+      --teal-bar: #129b98;
+      --amber: #b76e0d;
+      --amber-border: #d18e1d;
+      --red: #c02626;
+      --text: #1c2e40;
+      --muted: #586c80;
+      --card-bg: #f3f6fa;
+      --row-alt: #f5f8fb;
+      --row-total: #e7f0f7;
+      --border: #dde6ee;
+      --info-bg: #edf5fc;
+      --warn-bg: #fcf4e4;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Inter", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text);
+      background: #dfe7ef;
+      line-height: 1.4;
+    }
+
+    /* ===================== TOOLBAR INTERACTIVA ===================== */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: #0d2740;
+      color: #fff;
+      padding: 10px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: 0 3px 14px rgba(13, 39, 64, 0.25);
+      flex-wrap: wrap;
+    }
+
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-brand {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: #d6e6f5;
+      padding-right: 10px;
+      border-right: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .company-tabs {
+      display: flex;
+      gap: 6px;
+    }
+
+    .tab-btn {
+      background: rgba(255, 255, 255, 0.1);
+      color: #e4eef8;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .tab-btn.active {
+      background: #14a3a3;
+      border-color: #14a3a3;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .action-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 6px 13px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .action-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .action-btn.editing-on {
+      background: #d18e1d;
+      border-color: #d18e1d;
+    }
+
+    .action-btn.primary {
+      background: #1d6f9e;
+      border-color: #2986bc;
+    }
+
+    .action-btn.primary:hover {
+      background: #2381b7;
+    }
+
+    /* ===================== CONTENEDOR Y PÁGINAS A4 ===================== */
+    .pages-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+      padding: 24px 14px 40px;
+    }
+
+    .report-page {
+      width: 210mm;
+      height: 297mm;
+      background: #ffffff;
+      padding: 13mm 15mm 11mm 15mm;
+      box-shadow: 0 8px 28px rgba(13, 39, 64, 0.16);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    body.pdf-mode {
+      background: #ffffff;
+    }
+    body.pdf-mode .toolbar {
+      display: none !important;
+    }
+    body.pdf-mode .pages-wrapper {
+      padding: 0;
+      gap: 0;
+    }
+    body.pdf-mode .report-page {
+      box-shadow: none;
+      margin: 0;
+      page-break-after: always;
+      break-after: page;
+    }
+    body.pdf-mode .report-page:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+
+    @media print {
+      html, body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .toolbar {
+        display: none !important;
+      }
+      .pages-wrapper {
+        padding: 0 !important;
+        gap: 0 !important;
+        display: block !important;
+      }
+      .report-page {
+        box-shadow: none !important;
+        margin: 0 !important;
+        width: 210mm !important;
+        height: 297mm !important;
+        page-break-after: always !important;
+        break-after: page !important;
+      }
+      .report-page:last-child {
+        page-break-after: auto !important;
+        break-after: auto !important;
+      }
+      .editable-field {
+        outline: none !important;
+        background-image: none !important;
+      }
+    }
+
+    /* ===================== ENCABEZADO Y PIE ===================== */
+    .page-top-logos {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .logo-omni {
+      height: 36px;
+      width: auto;
+      object-fit: contain;
+    }
+
+    .logo-client-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .logo-client-wrap.dark-box {
+      background: #1d2125;
+      padding: 7px 18px;
+      border-radius: 3px;
+    }
+
+    .logo-client {
+      max-height: 33px;
+      max-width: 145px;
+      object-fit: contain;
+    }
+
+    .logo-client-wrap.dark-box .logo-client {
+      max-height: 18px;
+      max-width: 96px;
+    }
+
+    .page-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 5px;
+    }
+
+    .eyebrow {
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--blue-bright);
+    }
+
+    .cut-badge {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #4f6275;
+    }
+
+    .page-title {
+      margin: 0 0 4px 0;
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--navy-text);
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .page-subtitle {
+      margin: 0 0 14px 0;
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+
+    .page-body {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .page-footer {
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 8.5px;
+      letter-spacing: 0.04em;
+      color: #5d7084;
+    }
+
+    .page-footer strong {
+      color: var(--navy-text);
+      font-weight: 700;
+    }
+
+    /* ===================== SECCIONES Y TARJETAS KPI ===================== */
+    .section-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--navy-text);
+      margin: 14px 0 8px 0;
+      letter-spacing: -0.01em;
+    }
+
+    .kpi-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 11px;
+      margin-bottom: 6px;
+    }
+
+    .kpi-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .kpi-card {
+      background: var(--card-bg);
+      border-radius: 10px;
+      padding: 13px 13px 13px 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 94px;
+    }
+
+    .kpi-card.primary {
+      background: var(--navy);
+      color: #ffffff;
+    }
+
+    .kpi-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #4d6278;
+      margin-bottom: 8px;
+    }
+
+    .kpi-card.primary .kpi-label {
+      color: #d0e1f0;
+    }
+
+    .kpi-bar {
+      width: 3px;
+      height: 12px;
+      border-radius: 2px;
+      background: var(--blue);
+      flex-shrink: 0;
+    }
+
+    .kpi-card.primary .kpi-bar {
+      background: #17b0ad;
+    }
+
+    .kpi-bar.teal {
+      background: var(--teal-bar);
+    }
+
+    .kpi-value {
+      font-size: 25px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+      color: var(--navy-text);
+      margin-bottom: 6px;
+    }
+
+    .kpi-grid-3 .kpi-value {
+      font-size: 27px;
+    }
+
+    .kpi-card.primary .kpi-value {
+      color: #ffffff;
+    }
+
+    .kpi-sub {
+      font-size: 9.2px;
+      color: var(--muted);
+      line-height: 1.3;
+    }
+
+    .kpi-card.primary .kpi-sub {
+      color: #b7cde0;
+    }
+
+    /* ===================== SERVICIOS COMPLEMENTARIOS ===================== */
+    .service-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 11px;
+      margin-bottom: 6px;
+    }
+
+    .service-card {
+      background: var(--card-bg);
+      border-radius: 10px;
+      padding: 13px 15px;
+    }
+
+    .service-val {
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .service-val.teal { color: var(--teal); }
+    .service-val.blue { color: var(--blue-bright); }
+    .service-val.warn { color: var(--amber); }
+    .service-val.alert { color: var(--red); }
+
+    .service-title {
+      font-size: 10.2px;
+      font-weight: 700;
+      color: var(--navy-text);
+      margin-bottom: 3px;
+    }
+
+    .service-sub {
+      font-size: 9px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    /* ===================== TABLAS ===================== */
+    .table-wrap {
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid #e3ebf2;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 9.5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    thead th {
+      background: var(--navy);
+      color: #ffffff;
+      font-weight: 700;
+      padding: 8px 8px;
+      text-align: center;
+      line-height: 1.2;
+      font-size: 9px;
+    }
+
+    thead th.left, tbody td.left {
+      text-align: left;
+    }
+
+    thead tr.group-head th {
+      padding: 6px 8px;
+      font-size: 9.5px;
+      letter-spacing: 0.02em;
+    }
+
+    thead tr.group-head th.grp-blue {
+      background: #1d6f9e;
+    }
+
+    thead tr.group-head th.grp-teal {
+      background: #007c7a;
+    }
+
+    tbody td {
+      padding: 7px 8px;
+      text-align: center;
+      color: var(--text);
+      border-bottom: 1px solid #ebf0f5;
+      vertical-align: middle;
+    }
+
+    tbody tr:nth-child(even) td {
+      background: var(--row-alt);
+    }
+
+    tbody tr.total-row td {
+      background: var(--row-total) !important;
+      font-weight: 800;
+      color: var(--navy-text);
+      border-top: 1px solid #cddce8;
+      border-bottom: none;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    td.bold { font-weight: 700; color: var(--navy-text); }
+    .val-teal { color: var(--teal) !important; font-weight: 700; }
+    .val-good { color: #218566 !important; font-weight: 700; }
+    .val-warn { color: var(--amber) !important; font-weight: 700; }
+    .val-alert { color: #b8322a !important; font-weight: 700; }
+    .val-muted { color: #7a8d9f; }
+
+    /* Etiquetas visuales para observaciones y estado de sensores */
+    .obs-pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 5px;
+      line-height: 1.32;
+      font-weight: 500;
+    }
+    table.centers-table.dense .obs-pill {
+      padding: 1.5px 6px;
+      border-radius: 4px;
+      line-height: 1.24;
+    }
+    .obs-normal {
+      background: #edf7f2;
+      color: #196149;
+      border: 1px solid #d4ece0;
+    }
+    .obs-harvest {
+      background: #fef6e4;
+      color: #8f5309;
+      border: 1px solid #f2d89b;
+      font-weight: 600;
+    }
+    .obs-pending {
+      background: #eef5fc;
+      color: #165480;
+      border: 1px solid #c9dff2;
+      font-weight: 600;
+    }
+    .obs-alert {
+      background: #fdeeee;
+      color: #9e2420;
+      border: 1px solid #f3c4c2;
+      font-weight: 600;
+    }
+
+    .status-chip {
+      display: inline-block;
+      padding: 1.5px 7px;
+      border-radius: 999px;
+      font-size: 8.2px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+    .chip-ok {
+      background: #e9f6f1;
+      color: #0d6e61;
+    }
+    .chip-normal {
+      background: #eff6fa;
+      color: #255b78;
+    }
+    .chip-warn {
+      background: #fef4dd;
+      color: #9a5a08;
+    }
+    .chip-alert {
+      background: #fdecec;
+      color: #a62626;
+    }
+
+    /* Densidad adaptativa para tabla de muchos centros (Página 2) */
+    table.centers-table td {
+      padding: 6.2px 6.5px;
+      font-size: 8.8px;
+      line-height: 1.28;
+    }
+    table.centers-table th {
+      padding: 7.5px 6.5px;
+      font-size: 8.6px;
+    }
+    table.centers-table.dense td {
+      padding: 3.7px 5.5px;
+      font-size: 8px;
+      line-height: 1.22;
+    }
+    table.centers-table.dense th {
+      padding: 6px 5.5px;
+      font-size: 8px;
+    }
+
+    table.monthly-table td {
+      padding: 5.8px 8px;
+      font-size: 9.2px;
+    }
+
+    /* ===================== CALLOUTS ===================== */
+    .callout {
+      border-radius: 0 8px 8px 0;
+      padding: 11px 14px;
+      margin-top: 9px;
+    }
+
+    .callout-info {
+      background: var(--info-bg);
+      border-left: 3.5px solid var(--blue);
+    }
+
+    .callout-ok {
+      background: #edf7f2;
+      border-left: 3.5px solid #138a7c;
+    }
+
+    .callout-warn {
+      background: var(--warn-bg);
+      border-left: 3.5px solid var(--amber-border);
+    }
+
+    .callout-alert {
+      background: #fdf0f0;
+      border-left: 3.5px solid #b8322a;
+    }
+
+    .callout-title {
+      font-size: 10px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .callout-info .callout-title { color: #125680; }
+    .callout-ok .callout-title { color: #136355; }
+    .callout-warn .callout-title { color: #945d0a; }
+    .callout-alert .callout-title { color: #9e2420; }
+
+    .callout-body {
+      font-size: 9.4px;
+      color: #24384c;
+      line-height: 1.42;
+    }
+
+    .editable-on .editable-field {
+      outline: 1.5px dashed #1d6f9e;
+      outline-offset: 2px;
+      border-radius: 3px;
+      cursor: text;
+    }
+
+    .editable-on .editable-field:focus {
+      outline: 2px solid #007c7a;
+      background: rgba(255, 255, 255, 0.85);
+    }
+
+    /* ===================== GRÁFICOS SVG ===================== */
+    .chart-box {
+      width: 100%;
+      margin: 2px 0 8px 0;
+    }
+
+    .chart-legend {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 8.5px;
+      color: #4f6376;
+      margin: 2px 0 6px 0;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend-swatch {
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .legend-dash {
+      width: 14px;
+      height: 0;
+      border-top: 1.5px dashed #8da2b5;
+      display: inline-block;
+    }
+
+    /* ===================== NOTA METODOLÓGICA COMPACTA (PÁG. 4) ===================== */
+    .method-compact-box {
+      margin-top: 12px;
+      background: #f3f7fb;
+      border: 1px solid #dce6f0;
+      border-radius: 7px;
+      padding: 8px 12px;
+      font-size: 8.1px;
+      color: #364b60;
+      line-height: 1.42;
+    }
+
+    .method-compact-title {
+      font-size: 8.2px;
+      font-weight: 800;
+      color: var(--navy-text);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 3px;
+    }
+
+    /* ===================== PÁGINA 3 DOS COLUMNAS ===================== */
+    .split-bottom {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 12px;
+      align-items: stretch;
+    }
+
+    .split-bottom .callout {
+      margin-top: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      padding: 13px 15px;
+    }
+
+    /* ===================== PÁGINA 5 METODOLOGÍA ===================== */
+    .formula-box {
+      background: #eaf2f8;
+      border-radius: 8px;
+      padding: 11px 15px;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--navy-text);
+      margin: 6px 0 12px 0;
+    }
+
+    .method-list {
+      margin: 0;
+      padding-left: 16px;
+      font-size: 9.2px;
+      color: #30455a;
+      line-height: 1.48;
+    }
+
+    .method-list li {
+      margin-bottom: 6px;
+    }
+
+    .method-list li::marker {
+      color: var(--blue);
+    }
+
+    .footnote {
+      font-size: 8.3px;
+      color: #607488;
+      line-height: 1.38;
+      margin-top: 10px;
+    }
+
+    .source-line {
+      font-size: 8.3px;
+      color: #6b7f93;
+      margin-top: auto;
+      padding-top: 10px;
+      padding-bottom: 8px;
+    }
+
+    .empty-state {
+      max-width: 560px;
+      margin: 80px auto;
+      background: #fff;
+      border-radius: 12px;
+      padding: 28px;
+      text-align: center;
+      box-shadow: 0 6px 24px rgba(13, 39, 64, 0.12);
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar" id="toolbar">
+    <div class="toolbar-left">
+      <div class="toolbar-brand">OMNIFISH · REPORTE EJECUTIVO v2</div>
+      <div class="company-tabs" id="companyTabs"></div>
+    </div>
+    <div class="toolbar-actions">
+      <button class="action-btn" id="btnEdit" type="button" title="Permite editar los cuadros de texto ejecutivo antes de imprimir">✏️ Editar textos</button>
+      <button class="action-btn" id="btnReset" type="button" style="display:none;" title="Restaura los textos generados automáticamente">↺ Restaurar</button>
+      <button class="action-btn primary" id="btnPrint" type="button">🖨️ Guardar PDF / Imprimir</button>
+    </div>
+  </div>
+
+  <main class="pages-wrapper" id="pagesRoot"></main>
+
+  <script>
+    /*__REPORT_DATA_JSON__*/
+
+    (function () {
+      const DATA = window.REPORT_DATA;
+      const root = document.getElementById('pagesRoot');
+      const tabsEl = document.getElementById('companyTabs');
+      const btnEdit = document.getElementById('btnEdit');
+      const btnReset = document.getElementById('btnReset');
+      const btnPrint = document.getElementById('btnPrint');
+
+      if (!DATA || !DATA.companies || Object.keys(DATA.companies).length === 0) {
+        root.innerHTML = `
+          <div class="empty-state">
+            <h2 style="margin-top:0;color:#0d2740;">Plantilla lista para generar datos</h2>
+            <p style="color:#586c80;">Ejecuta <code>.\\generar_reporte.ps1</code> en PowerShell para cargar los libros Excel de <code>Datos_Excel/</code> y actualizar <code>reporte_ejecutivo.html</code>.</p>
+          </div>`;
+        return;
+      }
+
+      if (DATA.pdfMode) {
+        document.body.classList.add('pdf-mode');
+      }
+
+      let currentKey = DATA.defaultKey || Object.keys(DATA.companies)[0];
+      let editMode = false;
+      const customEdits = {};
+
+      // ===================== FORMATEADORES ES-CL =====================
+      function fmtInt(n) {
+        if (n === null || n === undefined || isNaN(n)) return '-';
+        return Math.round(Number(n)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      }
+
+      function fmtPct(n, decimals = 2) {
+        if (n === null || n === undefined || isNaN(n)) return '-';
+        return Number(n).toFixed(decimals).replace('.', ',') + '%';
+      }
+
+      function fmtPctTrim(n) {
+        if (n === null || n === undefined || isNaN(n)) return '-';
+        const num = Number(n);
+        if (Math.abs(num - Math.round(num)) < 0.005) return Math.round(num) + '%';
+        return fmtPct(num, 2);
+      }
+
+      function esc(s) {
+        if (s === null || s === undefined) return '';
+        return String(s)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // Escala progresiva para porcentajes de funcionamiento / domos
+      function pctToneClass(pct) {
+        if (pct === null || pct === undefined || isNaN(pct)) return '';
+        const v = Number(pct);
+        if (v >= 99.5) return 'val-teal';
+        if (v >= 98.0) return 'val-good';
+        if (v >= 95.0) return 'val-warn';
+        return 'val-alert';
+      }
+
+      // Tono proporcional para cantidad de cámaras sin visual según desempeño asociado
+      function failToneClass(count, relatedFuncPct) {
+        if (!count || count <= 0) return '';
+        if (relatedFuncPct !== null && relatedFuncPct !== undefined && Number(relatedFuncPct) < 95.0) {
+          return 'val-alert';
+        }
+        return 'val-warn';
+      }
+
+      // Escala sobria para tasas de falla en tablas históricas y mensuales
+      function failRateClass(rate) {
+        if (rate === null || rate === undefined || isNaN(rate)) return '';
+        const v = Number(rate);
+        if (v <= 0.0001) return 'val-teal';
+        if (v > 2.0) return 'val-alert';
+        if (v > 0.5) return 'val-warn';
+        return 'bold';
+      }
+
+      // Clasificador visual de observaciones (alerta > cosecha > pendiente > normal)
+      function getObsCategory(text) {
+        if (!text) return 'normal';
+        const norm = String(text)
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/\bsin\s+problemas?\b/g, '');
+        if (/\bfall[ao]\w*|intermitencia|no responde|problema|mal estado|\bcaid[ao]\w*|dejo de dar imagen|alerta/.test(norm)) {
+          return 'alert';
+        }
+        if (/cosech|cocech|monitoreo apagado|sin alimentaci/.test(norm)) {
+          return 'harvest';
+        }
+        if (/dashboard|pendiente|no esta actualizado|aun no actualizado/.test(norm)) {
+          return 'pending';
+        }
+        return 'normal';
+      }
+
+      function getField(cKey, fieldId, defaultVal) {
+        if (customEdits[cKey] && customEdits[cKey][fieldId] !== undefined) {
+          return customEdits[cKey][fieldId];
+        }
+        return defaultVal;
+      }
+
+      // ===================== COMPONENTES COMUNES =====================
+      function renderHeader(c, eyebrow, title, subtitle) {
+        const omniSrc = DATA.omnifishLogo || 'assets/logos/Omnifish logo.png';
+        const clientSrc = c.logoDataUri || ('assets/logos/' + c.logoFile);
+        const darkClass = c.logoDarkBg ? 'dark-box' : '';
+        return `
+          <header>
+            <div class="page-top-logos">
+              <img class="logo-omni" src="${omniSrc}" alt="Omnifish" />
+              <div class="logo-client-wrap ${darkClass}">
+                <img class="logo-client" src="${clientSrc}" alt="${esc(c.displayName)}" />
+              </div>
+            </div>
+            <div class="page-meta-row">
+              <div class="eyebrow">${esc(eyebrow)}</div>
+              <div class="cut-badge">SEMANA ${c.weekNum} / ${esc(c.cutDateShort)}</div>
+            </div>
+            <h1 class="page-title">${esc(title)}</h1>
+            <p class="page-subtitle">${esc(subtitle)}</p>
+          </header>`;
+      }
+
+      function renderFooter(c, pageNum) {
+        const pStr = String(pageNum).padStart(2, '0');
+        return `
+          <footer class="page-footer">
+            <div><strong>OMNIFISH S.A. / ${esc(c.footerName)}</strong></div>
+            <div>CONFIDENCIAL &nbsp;|&nbsp; ${pStr} / 04</div>
+          </footer>`;
+      }
+
+      // ===================== GRÁFICO SVG PÁGINA 3 (HORIZONTAL) =====================
+      function renderAnnualBarChart(annual, hasMortFails) {
+        const maxRate = Math.max(...annual.map(a => a.failRate), 0.1);
+        let axisMax, ticks;
+        if (maxRate <= 1.65) { axisMax = 2.00; ticks = 4; }
+        else if (maxRate <= 2.15) { axisMax = 2.50; ticks = 5; }
+        else if (maxRate <= 3.50) { axisMax = 4.00; ticks = 4; }
+        else { axisMax = Math.ceil(maxRate * 1.25); ticks = 4; }
+
+        const width = 660;
+        const leftPad = 95;
+        const rightPad = hasMortFails ? 150 : 78;
+        const chartW = width - leftPad - rightPad;
+        const rowH = 34;
+        const topPad = 16;
+        const botPad = 24;
+        const height = topPad + annual.length * rowH + botPad;
+
+        let gridSvg = '';
+        for (let i = 0; i <= ticks; i++) {
+          const val = (axisMax / ticks) * i;
+          const x = leftPad + (chartW * i) / ticks;
+          gridSvg += `<line x1="${x.toFixed(1)}" y1="${topPad - 4}" x2="${x.toFixed(1)}" y2="${height - botPad}" stroke="#e3ebf2" stroke-width="1" />`;
+          gridSvg += `<text x="${x.toFixed(1)}" y="${height - 6}" text-anchor="middle" fill="#6b7f93" font-size="9.5">${fmtPct(val, 2)}</text>`;
+        }
+
+        // Línea de referencia discreta en 1,00%
+        if (axisMax > 1.0) {
+          const refX = leftPad + (1.0 / axisMax) * chartW;
+          gridSvg += `<line x1="${refX.toFixed(1)}" y1="${topPad - 4}" x2="${refX.toFixed(1)}" y2="${height - botPad}" stroke="#8da2b5" stroke-width="1.15" stroke-dasharray="3,3" />`;
+          gridSvg += `<text x="${refX.toFixed(1)}" y="${topPad - 7}" text-anchor="middle" fill="#6b7f93" font-size="8.3" font-weight="600">Ref. 1,0%</text>`;
+        }
+
+        let defsSvg = '';
+        let barsSvg = '';
+        annual.forEach((a, idx) => {
+          const yCenter = topPad + idx * rowH + rowH / 2;
+          const barH = 21;
+          const barY = yCenter - barH / 2;
+          const isZero = a.failRate <= 0.0001;
+          const totalW = isZero ? 3 : Math.max(4, Math.min(chartW, (a.failRate / axisMax) * chartW));
+
+          barsSvg += `<text x="0" y="${(yCenter + 3.5).toFixed(1)}" fill="#1b3044" font-size="11" font-weight="700">${esc(a.label)}</text>`;
+
+          if (isZero) {
+            barsSvg += `<rect x="${leftPad}" y="${barY.toFixed(1)}" width="3" height="${barH}" rx="1.5" fill="#007c7a" />`;
+            barsSvg += `<text x="${(leftPad + 11).toFixed(1)}" y="${(yCenter + 3.5).toFixed(1)}" fill="#007c7a" font-size="11" font-weight="800">${fmtPct(0, 2)}</text>`;
+          } else if (hasMortFails) {
+            const stdVal = a.failRateStd || 0;
+            const mortVal = a.failRateMort || 0;
+            const sumParts = stdVal + mortVal;
+            const stdW = sumParts > 0 ? totalW * (stdVal / sumParts) : totalW;
+            const mortW = Math.max(0, totalW - stdW);
+            const clipId = `ann-clip-${idx}`;
+            defsSvg += `<clipPath id="${clipId}"><rect x="${leftPad}" y="${barY.toFixed(1)}" width="${totalW.toFixed(1)}" height="${barH}" rx="3.5" /></clipPath>`;
+            barsSvg += `<g clip-path="url(#${clipId})">`;
+            if (stdW > 0.1) {
+              barsSvg += `<rect x="${leftPad}" y="${barY.toFixed(1)}" width="${stdW.toFixed(1)}" height="${barH}" fill="#007c7a" />`;
+            }
+            if (mortW > 0.1) {
+              barsSvg += `<rect x="${(leftPad + stdW).toFixed(1)}" y="${barY.toFixed(1)}" width="${mortW.toFixed(1)}" height="${barH}" fill="#d89a46" />`;
+            }
+            barsSvg += `</g>`;
+            const stdSub = mortVal > 0 ? `<tspan fill="#586c80" font-size="9" font-weight="500"> (${fmtPct(stdVal, 2)} est.)</tspan>` : '';
+            barsSvg += `<text x="${(leftPad + totalW + 8).toFixed(1)}" y="${(yCenter + 3.5).toFixed(1)}" fill="#0e263d" font-size="10.8" font-weight="800" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">${fmtPct(a.failRate, 2)}${stdSub}</text>`;
+          } else {
+            let fill = '#0d8a87';
+            if (a.failRate > 2.0) fill = '#d18e1d';
+            else if (a.failRate >= 1.0) fill = '#1d6f9e';
+            else if (!a.isCurrent) fill = '#1d6f9e';
+            barsSvg += `<rect x="${leftPad}" y="${barY.toFixed(1)}" width="${totalW.toFixed(1)}" height="${barH}" rx="3.5" fill="${fill}" />`;
+            barsSvg += `<text x="${(leftPad + totalW + 8).toFixed(1)}" y="${(yCenter + 3.5).toFixed(1)}" fill="#0e263d" font-size="11" font-weight="800" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">${fmtPct(a.failRate, 2)}</text>`;
+          }
+        });
+
+        const legendHtml = hasMortFails
+          ? `<div class="chart-legend">
+               <span class="legend-item"><span class="legend-swatch" style="background:#007c7a;"></span>Cámaras estándar</span>
+               <span class="legend-item"><span class="legend-swatch" style="background:#d89a46;"></span>Cámaras de mortalidad</span>
+               <span class="legend-item"><span class="legend-dash"></span>Referencia 1,00% (99% disponibilidad)</span>
+             </div>`
+          : `<div class="chart-legend">
+               <span class="legend-item"><span class="legend-swatch" style="background:#0d8a87;"></span>Año en curso</span>
+               <span class="legend-item"><span class="legend-swatch" style="background:#1d6f9e;"></span>Años previos</span>
+               <span class="legend-item"><span class="legend-dash"></span>Referencia 1,00% (99% disponibilidad)</span>
+             </div>`;
+
+        return `
+          <div class="chart-box">
+            ${legendHtml}
+            <svg viewBox="0 0 ${width} ${height}" width="100%" style="display:block;overflow:visible;">
+              ${defsSvg ? `<defs>${defsSvg}</defs>` : ''}
+              ${gridSvg}
+              ${barsSvg}
+            </svg>
+          </div>`;
+      }
+
+      // ===================== GRÁFICO SVG PÁGINA 4 (VERTICAL) =====================
+      function renderMonthlyBarChart(monthlyCurrent, hasMortFails) {
+        const allMonths = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+        const byM = {};
+        monthlyCurrent.forEach(m => { byM[m.month] = m; });
+
+        const maxRate = Math.max(...monthlyCurrent.map(m => m.monthlyRate), 0.1);
+        let axisMax, ticks;
+        if (maxRate <= 1.75) { axisMax = 2.00; ticks = 4; }
+        else if (maxRate <= 2.60) { axisMax = 3.00; ticks = 3; }
+        else if (maxRate <= 3.60) { axisMax = 4.00; ticks = 4; }
+        else if (maxRate <= 5.50) { axisMax = 6.00; ticks = 3; }
+        else if (maxRate <= 11.2) { axisMax = 12.0; ticks = 4; }
+        else { axisMax = Math.ceil(maxRate / 4) * 4; ticks = 4; }
+
+        const width = 660;
+        const height = 180;
+        const leftPad = 48;
+        const rightPad = 48;
+        const topPad = 22;
+        const botPad = 24;
+        const chartW = width - leftPad - rightPad;
+        const chartH = height - topPad - botPad;
+        const baseY = topPad + chartH;
+
+        let gridSvg = '';
+        for (let i = 0; i <= ticks; i++) {
+          const val = (axisMax / ticks) * i;
+          const y = baseY - (chartH * i) / ticks;
+          gridSvg += `<line x1="${leftPad}" y1="${y.toFixed(1)}" x2="${width - rightPad}" y2="${y.toFixed(1)}" stroke="${i === 0 ? '#cdd8e3' : '#e6edf4'}" stroke-width="1" />`;
+          gridSvg += `<text x="${leftPad - 8}" y="${(y + 3).toFixed(1)}" text-anchor="end" fill="#6b7f93" font-size="9.5">${fmtPct(val, 2)}</text>`;
+        }
+
+        // Línea horizontal discreta de referencia en 1,00%
+        if (axisMax > 1.0) {
+          const refY = baseY - (1.0 / axisMax) * chartH;
+          gridSvg += `<line x1="${leftPad}" y1="${refY.toFixed(1)}" x2="${width - rightPad}" y2="${refY.toFixed(1)}" stroke="#8da2b5" stroke-width="1.15" stroke-dasharray="3,3" />`;
+          gridSvg += `<text x="${(width - rightPad + 6).toFixed(1)}" y="${(refY + 3).toFixed(1)}" text-anchor="start" fill="#6b7f93" font-size="8.2" font-weight="600">Ref. 1,0%</text>`;
+        }
+
+        const slotW = chartW / 12;
+        const barW = Math.min(26, slotW * 0.52);
+        let defsSvg = '';
+        let barsSvg = '';
+
+        for (let m = 1; m <= 12; m++) {
+          const item = byM[m];
+          const cx = leftPad + (m - 0.5) * slotW;
+          const x = cx - barW / 2;
+          barsSvg += `<text x="${cx.toFixed(1)}" y="${height - 7}" text-anchor="middle" fill="#4f6376" font-size="9.5" font-weight="600">${allMonths[m - 1]}</text>`;
+
+          if (item && item.hasData) {
+            if (item.monthlyRate > 0.0001) {
+              const bh = Math.max(4, Math.min(chartH, (item.monthlyRate / axisMax) * chartH));
+              const by = baseY - bh;
+
+              if (hasMortFails) {
+                const stdVal = item.monthlyRateStd || 0;
+                const mortVal = item.monthlyRateMort || 0;
+                const sumParts = stdVal + mortVal;
+                const stdH = sumParts > 0 ? bh * (stdVal / sumParts) : bh;
+                const mortH = Math.max(0, bh - stdH);
+                const clipId = `mon-clip-${m}`;
+                defsSvg += `<clipPath id="${clipId}"><rect x="${x.toFixed(1)}" y="${by.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="3.5" /></clipPath>`;
+                barsSvg += `<g clip-path="url(#${clipId})">`;
+                if (stdH > 0.1) {
+                  barsSvg += `<rect x="${x.toFixed(1)}" y="${(baseY - stdH).toFixed(1)}" width="${barW.toFixed(1)}" height="${stdH.toFixed(1)}" fill="#007c7a" />`;
+                }
+                if (mortH > 0.1) {
+                  barsSvg += `<rect x="${x.toFixed(1)}" y="${by.toFixed(1)}" width="${barW.toFixed(1)}" height="${mortH.toFixed(1)}" fill="#d89a46" />`;
+                }
+                barsSvg += `</g>`;
+              } else {
+                let fill = '#0d8a87';
+                if (item.monthlyRate > 2.0) fill = '#d18e1d';
+                else if (item.monthlyRate >= 1.0) fill = '#1d6f9e';
+                barsSvg += `<rect x="${x.toFixed(1)}" y="${by.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="3.5" fill="${fill}" />`;
+              }
+
+              barsSvg += `<text x="${cx.toFixed(1)}" y="${(by - 5).toFixed(1)}" text-anchor="middle" fill="#0e263d" font-size="9" font-weight="800" paint-order="stroke" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round">${fmtPct(item.monthlyRate, 2)}</text>`;
+            } else {
+              barsSvg += `<rect x="${(cx - barW * 0.34).toFixed(1)}" y="${(baseY - 2.5).toFixed(1)}" width="${(barW * 0.68).toFixed(1)}" height="2.5" rx="1.2" fill="#007c7a" />`;
+            }
+          }
+        }
+
+        const legendHtml = hasMortFails
+          ? `<div class="chart-legend">
+               <span class="legend-item"><span class="legend-swatch" style="background:#007c7a;"></span>Cámaras estándar</span>
+               <span class="legend-item"><span class="legend-swatch" style="background:#d89a46;"></span>Cámaras de mortalidad</span>
+               <span class="legend-item"><span class="legend-dash"></span>Referencia 1,00% (99% disponibilidad)</span>
+             </div>`
+          : `<div class="chart-legend">
+               <span class="legend-item"><span class="legend-swatch" style="background:#0d8a87;"></span>Tasa mensual &lt; 1,00%</span>
+               <span class="legend-item"><span class="legend-dash"></span>Referencia 1,00% (99% disponibilidad)</span>
+             </div>`;
+
+        return `
+          <div class="chart-box">
+            ${legendHtml}
+            <svg viewBox="0 0 ${width} ${height}" width="100%" style="display:block;overflow:visible;">
+              ${defsSvg ? `<defs>${defsSvg}</defs>` : ''}
+              ${gridSvg}
+              ${barsSvg}
+            </svg>
+          </div>`;
+      }
+
+      // ===================== PÁGINA 1 =====================
+      function renderPage1(c) {
+        const w = c.weekly;
+        const h = c.history;
+        const isCompact = c.layoutMode === 'compact';
+
+        const camKpiLabel = isCompact ? 'CÁMARAS BASE' : 'CÁMARAS';
+        const camKpiSub = isCompact
+          ? `${fmtInt(w.jaulas)} jaulas en total`
+          : `Base registrada en ${fmtInt(w.jaulas)} jaulas`;
+        const failWeekSub = w.sinVisTotal === 0
+          ? '0 cámaras sin visual reportadas'
+          : (w.sinVisStd === 0 && w.sinVisMort > 0
+              ? `100% estándar · ${fmtInt(w.sinVisMort)} en mortalidad`
+              : `${fmtInt(w.sinVisTotal)} cámara${w.sinVisTotal === 1 ? '' : 's'} sin visual al corte`);
+        const curYearSub = (c.hasMortFails && h.curYearSinVisMort > 0)
+          ? `${fmtPct(h.curYearFuncRateStd, 2)} estándar · Falla ${fmtPct(h.curYearFailRate, 2)}`
+          : `Acumulado anual · Falla ${fmtPct(h.curYearFailRate, 2)}`;
+        const p1LeadCalloutClass = w.sinVisTotal === 0 ? 'callout-ok' : 'callout-info';
+
+        let summaryTableHtml = '';
+        if (isCompact) {
+          const rows = w.centers.map(ct => `
+            <tr>
+              <td class="left bold">${esc(ct.centro)}</td>
+              <td>${fmtInt(ct.jaulas)}</td>
+              <td>${fmtInt(ct.camBase)}</td>
+              <td class="${failToneClass(ct.sinVisStd, ct.funcPct)}">${fmtInt(ct.sinVisStd)}</td>
+              <td class="${failToneClass(ct.sinVisMort, ct.funcPct)}">${fmtInt(ct.sinVisMort)}</td>
+              <td class="${pctToneClass(ct.funcPct)}">${fmtPct(ct.funcPct, 2)}</td>
+            </tr>`).join('');
+          summaryTableHtml = `
+            <h2 class="section-title">Cobertura y estado por centro</h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th class="left">Centro</th>
+                    <th>Jaulas</th>
+                    <th>Cámaras<br/>base</th>
+                    <th>Sin visual<br/>estándar</th>
+                    <th>Sin visual<br/>mortalidad</th>
+                    <th>Funciona.</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${rows}
+                  <tr class="total-row">
+                    <td class="left">Total</td>
+                    <td>${fmtInt(w.jaulas)}</td>
+                    <td>${fmtInt(w.camBase)}</td>
+                    <td class="${failToneClass(w.sinVisStd, w.funcPct)}">${fmtInt(w.sinVisStd)}</td>
+                    <td class="${failToneClass(w.sinVisMort, w.funcPct)}">${fmtInt(w.sinVisMort)}</td>
+                    <td class="${pctToneClass(w.funcPct)}">${fmtPct(w.funcPct, 2)}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>`;
+        } else {
+          const rows = w.regions.map(rg => `
+            <tr>
+              <td class="left bold">${esc(rg.name)}</td>
+              <td>${fmtInt(rg.centros)}</td>
+              <td>${fmtInt(rg.jaulas)}</td>
+              <td>${fmtInt(rg.camBase)}</td>
+              <td class="${failToneClass(rg.sinVisTotal, rg.funcPct)}">${fmtInt(rg.sinVisTotal)}</td>
+              <td class="${pctToneClass(rg.funcPct)}">${fmtPct(rg.funcPct, 2)}</td>
+            </tr>`).join('');
+          summaryTableHtml = `
+            <h2 class="section-title">Cobertura y estado por región</h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th class="left">Región</th>
+                    <th>Centros</th>
+                    <th>Jaulas</th>
+                    <th>Cámaras</th>
+                    <th>Sin visual</th>
+                    <th>Funciona.</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${rows}
+                  <tr class="total-row">
+                    <td class="left">Total</td>
+                    <td>${fmtInt(w.centrosCount)}</td>
+                    <td>${fmtInt(w.jaulas)}</td>
+                    <td>${fmtInt(w.camBase)}</td>
+                    <td class="${failToneClass(w.sinVisTotal, w.funcPct)}">${fmtInt(w.sinVisTotal)}</td>
+                    <td class="${pctToneClass(w.funcPct)}">${fmtPct(w.funcPct, 2)}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>`;
+        }
+
+        const third = w.thirdService;
+
+        const blueTitle = getField(c.key, 'p1BlueTitle', w.p1BlueTitle);
+        const blueBody  = getField(c.key, 'p1BlueBody', w.p1BlueBody);
+        const amberBody = getField(c.key, 'p1AmberBody', w.p1AmberBody);
+
+        return `
+          <section class="report-page">
+            ${renderHeader(c, 'RESUMEN EJECUTIVO', 'Monitoreo operacional', `Estado semanal del sistema de monitoreo de ${c.displayName}. Corte al ${c.cutDateLong}.`)}
+            <div class="page-body">
+              <div class="kpi-grid-4">
+                <div class="kpi-card primary">
+                  <div class="kpi-label"><span class="kpi-bar"></span>DISPONIBILIDAD</div>
+                  <div class="kpi-value">${fmtPct(w.funcPct, 2)}</div>
+                  <div class="kpi-sub">${esc(failWeekSub)}</div>
+                </div>
+                <div class="kpi-card">
+                  <div class="kpi-label"><span class="kpi-bar"></span>CENTROS</div>
+                  <div class="kpi-value">${fmtInt(w.centrosCount)}</div>
+                  <div class="kpi-sub">${esc(w.centrosSub)}</div>
+                </div>
+                <div class="kpi-card">
+                  <div class="kpi-label"><span class="kpi-bar"></span>${camKpiLabel}</div>
+                  <div class="kpi-value">${fmtInt(w.camBase)}</div>
+                  <div class="kpi-sub">${esc(camKpiSub)}</div>
+                </div>
+                <div class="kpi-card">
+                  <div class="kpi-label"><span class="kpi-bar teal"></span>DISPONIB. ${c.year}</div>
+                  <div class="kpi-value">${fmtPct(h.curYearFuncRate, 2)}</div>
+                  <div class="kpi-sub">${esc(curYearSub)}</div>
+                </div>
+              </div>
+
+              ${summaryTableHtml}
+
+              <h2 class="section-title">Estado de servicios complementarios</h2>
+              <div class="service-grid">
+                <div class="service-card">
+                  <div class="service-val blue">${fmtInt(w.respTotal)}</div>
+                  <div class="service-title">Cámaras de respaldo</div>
+                  <div class="service-sub">${esc(w.respSub)}</div>
+                </div>
+                <div class="service-card">
+                  <div class="service-val blue">${fmtInt(w.txTotal)}</div>
+                  <div class="service-title">TX de respaldo</div>
+                  <div class="service-sub">${esc(w.txSub || '')}</div>
+                </div>
+                <div class="service-card">
+                  <div class="service-val ${esc(third.tone)}">${esc(third.value)}</div>
+                  <div class="service-title">${esc(third.title)}</div>
+                  <div class="service-sub">${esc(third.sub)}</div>
+                </div>
+              </div>
+
+              <h2 class="section-title">Lectura ejecutiva</h2>
+              <div class="callout ${p1LeadCalloutClass}">
+                <div class="callout-title editable-field" data-field="p1BlueTitle">${esc(blueTitle)}</div>
+                <div class="callout-body editable-field" data-field="p1BlueBody">${esc(blueBody)}</div>
+              </div>
+              <div class="callout callout-warn">
+                <div class="callout-title">Consideración operacional</div>
+                <div class="callout-body editable-field" data-field="p1AmberBody">${esc(amberBody)}</div>
+              </div>
+            </div>
+            ${renderFooter(c, 1)}
+          </section>`;
+      }
+
+      // ===================== PÁGINA 2 =====================
+      function renderPage2(c) {
+        const w = c.weekly;
+        const isCompact = c.layoutMode === 'compact';
+        const followBody = getField(c.key, 'p2FollowBody', w.p2FollowBody);
+
+        let bodyHtml = '';
+        if (isCompact) {
+          const configRows = w.centers.map(ct => `
+            <tr>
+              <td class="left bold">${esc(ct.centro)}</td>
+              <td>${esc(ct.ponton)}</td>
+              <td>${fmtInt(ct.jaulas)}</td>
+              <td>${fmtInt(ct.camsPorJaula)}</td>
+              <td class="bold">${fmtInt(ct.camBase)}</td>
+              <td>${ct.mortInv !== null && ct.mortInv !== undefined ? fmtInt(ct.mortInv) : '-'}</td>
+            </tr>`).join('');
+
+          const serviceRows = w.centers.map(ct => `
+            <tr>
+              <td class="left bold">${esc(ct.centro)}</td>
+              <td>${esc(ct.respDisplay)}</td>
+              <td>${fmtInt(ct.txNum)}</td>
+              <td class="${pctToneClass(ct.domoPct)}">${ct.domoPct !== null && ct.domoPct !== undefined ? fmtPctTrim(ct.domoPct) : '-'}</td>
+              <td class="${pctToneClass(ct.funcPct)}">${fmtPctTrim(ct.funcPct)}</td>
+            </tr>`).join('');
+
+          const obsCards = w.centers.map(ct => {
+            const cat = getObsCategory(ct.obs);
+            const cardCls = cat === 'alert' ? 'callout-alert' : (cat === 'harvest' ? 'callout-warn' : (cat === 'pending' ? 'callout-info' : 'callout-ok'));
+            return `
+            <div class="callout ${cardCls}">
+              <div class="callout-title">${esc(ct.centro)}</div>
+              <div class="callout-body">${esc(ct.obs)}</div>
+            </div>`;
+          }).join('');
+
+          const domoAvg = w.thirdService && w.thirdService.type === 'domos' ? w.thirdService.value : '-';
+
+          bodyHtml = `
+            <h2 class="section-title" style="margin-top:4px;">Configuración de monitoreo</h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th class="left">Centro</th>
+                    <th>Pontón</th>
+                    <th>Jaulas</th>
+                    <th>Cámaras<br/>por jaula</th>
+                    <th>Cámaras<br/>base</th>
+                    <th>Mortalidad¹</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${configRows}
+                  <tr class="total-row">
+                    <td class="left">Total</td>
+                    <td></td>
+                    <td>${fmtInt(w.jaulas)}</td>
+                    <td></td>
+                    <td>${fmtInt(w.camBase)}</td>
+                    <td>${fmtInt(w.mortInv)}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="footnote" style="margin-top:6px;">
+              ¹ Cantidad registrada en el campo separado de cámaras de mortalidad. No se suma a la base (jaulas × cámaras por jaula), en concordancia con la fórmula de la planilla.
+            </div>
+
+            <h2 class="section-title" style="margin-top:16px;">Respaldo y servicios</h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th class="left">Centro</th>
+                    <th>Cámaras<br/>respaldo</th>
+                    <th>TX<br/>respaldo</th>
+                    <th>Domos</th>
+                    <th>Funciona.</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${serviceRows}
+                  <tr class="total-row">
+                    <td class="left">Total</td>
+                    <td>${fmtInt(w.respTotal)}</td>
+                    <td>${fmtInt(w.txTotal)}</td>
+                    <td>${esc(domoAvg)}</td>
+                    <td>${fmtPctTrim(w.funcPct)}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h2 class="section-title" style="margin-top:16px;">Observaciones operacionales</h2>
+            ${obsCards}
+            <div class="callout callout-warn" style="margin-top:12px;">
+              <div class="callout-title">Seguimiento recomendado</div>
+              <div class="callout-body editable-field" data-field="p2FollowBody">${esc(followBody)}</div>
+            </div>`;
+        } else {
+          const denseClass = w.centers.length >= 20 ? 'dense' : '';
+          const colExtraTitle = c.hasSensores ? 'Sensor' : (c.hasDomos ? 'Domos' : 'TX');
+          const totalExtra = c.hasSensores
+            ? esc(w.thirdService.value)
+            : (c.hasDomos ? esc(w.thirdService.value) : fmtInt(w.txTotal));
+
+          const rowsHtml = w.centers.map(ct => {
+            const failClass = failToneClass(ct.sinVisTotal, ct.funcPct);
+            const respClass = (ct.respHasVal && ct.respNum === 0 && !ct.isHarvestOrOff) ? 'val-warn' : '';
+
+            let extraCell = '';
+            if (c.hasSensores) {
+              const sChip = ct.sensorStatus === 'warn'
+                ? 'chip-warn'
+                : (ct.sensorStatus === 'alert'
+                    ? 'chip-alert'
+                    : (ct.sensorLabel === 'Bueno' ? 'chip-ok' : (ct.sensorStatus === 'ok' ? 'chip-normal' : '')));
+              extraCell = sChip
+                ? `<td><span class="status-chip ${sChip}">${esc(ct.sensorLabel)}</span></td>`
+                : `<td class="val-muted">${esc(ct.sensorLabel)}</td>`;
+            } else if (c.hasDomos) {
+              const dVal = ct.domoPct !== null && ct.domoPct !== undefined ? fmtPctTrim(ct.domoPct) : '-';
+              const dCls = pctToneClass(ct.domoPct);
+              extraCell = `<td class="${dCls}">${dVal}</td>`;
+            } else {
+              extraCell = `<td>${fmtInt(ct.txNum)}</td>`;
+            }
+
+            const obsCat = getObsCategory(ct.obs);
+            const obsClass = `obs-${obsCat}`;
+
+            return `
+              <tr>
+                <td class="left bold">${esc(ct.centro)}</td>
+                <td>${esc(ct.region)}</td>
+                <td>${fmtInt(ct.jaulas)} / ${fmtInt(ct.camBase)}</td>
+                <td class="${failClass}">${fmtInt(ct.sinVisTotal)}</td>
+                <td class="${respClass}">${esc(ct.respDisplay)}</td>
+                ${extraCell}
+                <td class="left"><span class="obs-pill ${obsClass}">${esc(ct.obs)}</span></td>
+              </tr>`;
+          }).join('');
+
+          bodyHtml = `
+            <div class="table-wrap">
+              <table class="centers-table ${denseClass}">
+                <thead>
+                  <tr>
+                    <th class="left" style="width:17%;">Centro</th>
+                    <th style="width:6%;">Reg.</th>
+                    <th style="width:11%;">Jaulas /<br/>cáms.</th>
+                    <th style="width:7%;">Sin<br/>visual</th>
+                    <th style="width:8%;">Resp.<br/>cám.</th>
+                    <th style="width:9%;">${colExtraTitle}</th>
+                    <th class="left" style="width:42%;">Observaciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${rowsHtml}
+                  <tr class="total-row">
+                    <td class="left">TOTAL</td>
+                    <td></td>
+                    <td>${fmtInt(w.jaulas)} / ${fmtInt(w.camBase)}</td>
+                    <td class="${failToneClass(w.sinVisTotal, w.funcPct)}">${fmtInt(w.sinVisTotal)}</td>
+                    <td>${fmtInt(w.respTotal)}</td>
+                    <td>${totalExtra}</td>
+                    <td class="left"></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="callout callout-warn" style="margin-top:12px;">
+              <div class="callout-title">Seguimiento recomendado</div>
+              <div class="callout-body editable-field" data-field="p2FollowBody">${esc(followBody)}</div>
+            </div>`;
+        }
+
+        const p2Sub = isCompact
+          ? `Detalle de infraestructura, respaldo y estado informado de cada centro.`
+          : `Base instalada informada, equipos de respaldo y estado de ${c.hasSensores ? 'sensores' : 'servicios'} al corte.`;
+
+        return `
+          <section class="report-page">
+            ${renderHeader(c, 'DETALLE SEMANAL', 'Centros de cultivo', p2Sub)}
+            <div class="page-body">
+              ${bodyHtml}
+            </div>
+            ${renderFooter(c, 2)}
+          </section>`;
+      }
+
+      // ===================== PÁGINA 3 =====================
+      function renderPage3(c) {
+        const h = c.history;
+        const isCompact = c.layoutMode === 'compact';
+        const hasMort = Boolean(c.hasMortFails);
+        const yearRange = h.minYear === h.maxYear ? `${h.maxYear}` : `${h.minYear}-${h.maxYear}`;
+
+        const p3Subtitle = h.priorYears.length === 1 && h.annual[0].isPartial
+          ? `Serie disponible desde el ${c.firstDateDmy}. El comparativo de ${h.minYear} corresponde a período parcial.`
+          : `Continuidad operacional ponderada por observaciones de cámara; ${c.year} acumulado al ${c.cutDateLong}.`;
+
+        const midKpi = h.hasReductionVsPrev
+          ? {
+              label: `REDUCCIÓN FALLA VS. ${c.year - 1}`,
+              value: fmtPct(h.reductionPct, 1),
+              sub: `Tasa acumulada bajó a ${fmtPct(h.curYearFailRate, 2)} en ${c.year}`,
+              barClass: 'teal'
+            }
+          : (hasMort
+              ? {
+                  label: `ESTÁNDAR ${c.year}`,
+                  value: fmtPct(h.curYearFuncRateStd, 2),
+                  sub: `${fmtInt(h.curYearSinVisStd)} sin visual estándar · ${fmtInt(h.curYearSinVisMort)} mortalidad`,
+                  barClass: 'teal'
+                }
+              : {
+                  label: `SEMANAS AL 100%`,
+                  value: `${h.curYearZeroReports}/${h.curYearReports}`,
+                  sub: `Reportes de ${c.year} sin pérdidas de visual`,
+                  barClass: 'teal'
+                });
+
+        const annualRowsHtml = h.annual.map(a => {
+          const failCls = (a.isCurrent && h.hasReductionVsPrev && a.failRate < h.histFailRate) ? 'val-teal' : failRateClass(a.failRate);
+          if (hasMort) {
+            return `
+              <tr>
+                <td class="left">${esc(a.label)}</td>
+                <td>${fmtInt(a.reports)}</td>
+                <td>${fmtInt(a.obs)}</td>
+                <td>${fmtInt(a.sinVisStd)}</td>
+                <td>${fmtInt(a.sinVisMort)}</td>
+                <td class="${failCls}">${fmtPct(a.failRate, 2)}</td>
+                <td class="${pctToneClass(a.funcRate)}">${fmtPct(a.funcRate, 2)}</td>
+              </tr>`;
+          }
+          return `
+            <tr>
+              <td class="left">${esc(a.label)}</td>
+              <td>${fmtInt(a.reports)}</td>
+              <td>${fmtInt(a.obs)}</td>
+              <td>${fmtInt(a.sinVis)}</td>
+              <td class="${failCls}">${fmtPct(a.failRate, 2)}</td>
+              <td class="${pctToneClass(a.funcRate)}">${fmtPct(a.funcRate, 2)}</td>
+            </tr>`;
+        }).join('');
+
+        const annualHeadHtml = hasMort
+          ? `<tr>
+               <th class="left">${isCompact ? 'Período' : 'Año'}</th>
+               <th>Reportes</th>
+               <th>Obs. cámara</th>
+               <th>Sin vis.<br/>estándar</th>
+               <th>Sin vis.<br/>mortalidad</th>
+               <th>Tasa falla</th>
+               <th>Disponib.</th>
+             </tr>`
+          : `<tr>
+               <th class="left">${isCompact ? 'Período' : 'Año'}</th>
+               <th>Reportes</th>
+               <th>Obs. cámara</th>
+               <th>Sin visual</th>
+               <th>Tasa falla</th>
+               <th>Disponib.</th>
+             </tr>`;
+
+        const annualTotalHtml = hasMort
+          ? `<tr class="total-row">
+               <td class="left">Histórico</td>
+               <td>${fmtInt(h.histReports)}</td>
+               <td>${fmtInt(h.histObs)}</td>
+               <td>${fmtInt(h.histSinVisStd)}</td>
+               <td>${fmtInt(h.histSinVisMort)}</td>
+               <td>${fmtPct(h.histFailRate, 2)}</td>
+               <td>${fmtPct(h.histFuncRate, 2)}</td>
+             </tr>`
+          : `<tr class="total-row">
+               <td class="left">Histórico</td>
+               <td>${fmtInt(h.histReports)}</td>
+               <td>${fmtInt(h.histObs)}</td>
+               <td>${fmtInt(h.histSinVis)}</td>
+               <td>${fmtPct(h.histFailRate, 2)}</td>
+               <td>${fmtPct(h.histFuncRate, 2)}</td>
+             </tr>`;
+
+        const p3Title = getField(c.key, 'p3CalloutTitle', h.p3CalloutTitle);
+        const p3Body  = getField(c.key, 'p3CalloutBody', h.p3CalloutBody);
+
+        let bottomHtml = '';
+        if (isCompact) {
+          const cRows = h.curYearByCenter.map(ct => `
+            <tr>
+              <td class="left bold">${esc(ct.centro)}</td>
+              <td>${fmtInt(ct.reports)}</td>
+              <td>${fmtInt(ct.obs)}</td>
+              <td>${fmtInt(ct.sinVisStd)}</td>
+              <td>${fmtInt(ct.sinVisMort)}</td>
+              <td class="${failRateClass(ct.failRate)}">${fmtPct(ct.failRate, 2)}</td>
+              <td class="${pctToneClass(ct.funcRate)}">${fmtPct(ct.funcRate, 2)}</td>
+            </tr>`).join('');
+          bottomHtml = `
+            <h2 class="section-title">Desempeño acumulado por centro en ${c.year}</h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th class="left">Centro</th>
+                    <th>Reportes</th>
+                    <th>Obs. cámara</th>
+                    <th>Sin visual<br/>estándar</th>
+                    <th>Sin visual<br/>mortalidad</th>
+                    <th>Tasa falla</th>
+                    <th>Disponib.</th>
+                  </tr>
+                </thead>
+                <tbody>${cRows}</tbody>
+              </table>
+            </div>
+            <div class="callout callout-info" style="margin-top:12px;">
+              <div class="callout-title editable-field" data-field="p3CalloutTitle">${esc(p3Title)}</div>
+              <div class="callout-body editable-field" data-field="p3CalloutBody">${esc(p3Body)}</div>
+            </div>`;
+        } else {
+          const rRows = h.curYearByRegion.map(rg => `
+            <tr>
+              <td class="left bold">${esc(rg.code)}</td>
+              <td>${fmtInt(rg.obs)}</td>
+              <td>${fmtInt(rg.sinVis)}</td>
+              <td class="${pctToneClass(rg.funcRate)}">${fmtPct(rg.funcRate, 2)}</td>
+            </tr>`).join('');
+          bottomHtml = `
+            <div class="split-bottom">
+              <div>
+                <h2 class="section-title" style="margin-top:0;">Disponibilidad por región en ${c.year}</h2>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th class="left">Reg.</th>
+                        <th>Obs. cámara</th>
+                        <th>Sin visual</th>
+                        <th>Disponib.</th>
+                      </tr>
+                    </thead>
+                    <tbody>${rRows}</tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="callout callout-info">
+                <div class="callout-title editable-field" data-field="p3CalloutTitle">${esc(p3Title)}</div>
+                <div class="callout-body editable-field" data-field="p3CalloutBody">${esc(p3Body)}</div>
+              </div>
+            </div>
+            <div class="footnote">${esc(h.p3Footnote)}</div>`;
+        }
+
+        return `
+          <section class="report-page">
+            ${renderHeader(c, 'DESEMPEÑO HISTÓRICO', `Comparativo anual ${yearRange}`, p3Subtitle)}
+            <div class="page-body">
+              <div class="kpi-grid-3">
+                <div class="kpi-card primary">
+                  <div class="kpi-label"><span class="kpi-bar"></span>DISPONIBILIDAD ${c.year}</div>
+                  <div class="kpi-value">${fmtPct(h.curYearFuncRate, 2)}</div>
+                  <div class="kpi-sub">${fmtInt(h.curYearObs - h.curYearSinVis)} de ${fmtInt(h.curYearObs)} obs. · Falla ${fmtPct(h.curYearFailRate, 2)}</div>
+                </div>
+                <div class="kpi-card">
+                  <div class="kpi-label"><span class="kpi-bar ${midKpi.barClass}"></span>${esc(midKpi.label)}</div>
+                  <div class="kpi-value">${midKpi.value}</div>
+                  <div class="kpi-sub">${esc(midKpi.sub)}</div>
+                </div>
+                <div class="kpi-card">
+                  <div class="kpi-label"><span class="kpi-bar"></span>DISPONIB. HISTÓRICA</div>
+                  <div class="kpi-value">${fmtPct(h.histFuncRate, 2)}</div>
+                  <div class="kpi-sub">${fmtInt(h.histObs)} obs. en ${fmtInt(h.histReports)} reportes · Falla ${fmtPct(h.histFailRate, 2)}</div>
+                </div>
+              </div>
+
+              <h2 class="section-title">Tasa anual de cámaras sin visual</h2>
+              ${renderAnnualBarChart(h.annual, hasMort)}
+
+              <h2 class="section-title">Acumulados por año</h2>
+              <div class="table-wrap">
+                <table>
+                  <thead>${annualHeadHtml}</thead>
+                  <tbody>
+                    ${annualRowsHtml}
+                    ${annualTotalHtml}
+                  </tbody>
+                </table>
+              </div>
+
+              ${bottomHtml}
+            </div>
+            ${renderFooter(c, 3)}
+          </section>`;
+      }
+
+      // ===================== PÁGINA 4 =====================
+      function renderPage4(c) {
+        const h = c.history;
+        const hasMort = Boolean(c.hasMortFails);
+        const rowsHtml = h.monthlyCurrent.map(m => {
+          const sinVisCell = hasMort
+            ? `<td>${fmtInt(m.sinVisStd)} / ${fmtInt(m.sinVisMort)}</td>`
+            : `<td>${fmtInt(m.sinVis)}</td>`;
+          return `
+            <tr>
+              <td class="left">${esc(m.label)}</td>
+              <td>${fmtInt(m.reports)}</td>
+              <td>${fmtInt(m.obs)}</td>
+              ${sinVisCell}
+              <td class="${failRateClass(m.monthlyRate)}">${fmtPct(m.monthlyRate, 2)}</td>
+              <td>${fmtPct(m.cumRate, 2)}</td>
+              <td class="${pctToneClass(m.cumFuncRate)}">${fmtPct(m.cumFuncRate, 2)}</td>
+            </tr>`;
+        }).join('');
+
+        const totalSinVisCell = hasMort
+          ? `<td>${fmtInt(h.curYearSinVisStd)} / ${fmtInt(h.curYearSinVisMort)}</td>`
+          : `<td>${fmtInt(h.curYearSinVis)}</td>`;
+
+        const partialFoot = h.lastMonthDaysText
+          ? `* ${h.lastMonthNameCap} parcial: reportes del ${h.lastMonthDaysText}. Tasa acumulada: cociente entre cámaras sin visual y observaciones acumuladas desde enero.`
+          : `Tasa acumulada: cociente entre cámaras sin visual y observaciones acumuladas desde enero.`;
+
+        return `
+          <section class="report-page">
+            ${renderHeader(c, 'EVOLUCIÓN MENSUAL', `Desempeño mensual ${c.year}`, `Evolución mensual y disponibilidad acumulada desde el ${c.firstCurYearLong} hasta el ${c.cutDateLong}.`)}
+            <div class="page-body">
+              <h2 class="section-title" style="margin-top:4px;">Tasa mensual de cámaras sin visual</h2>
+              ${renderMonthlyBarChart(h.monthlyCurrent, hasMort)}
+
+              <h2 class="section-title" style="margin-top:6px;">Resumen mensual y disponibilidad acumulada</h2>
+              <div class="table-wrap">
+                <table class="monthly-table">
+                  <thead>
+                    <tr>
+                      <th class="left">Mes</th>
+                      <th>Rep.</th>
+                      <th>Obs. cámara</th>
+                      <th>${hasMort ? 'Est. / Mort.' : 'Sin visual'}</th>
+                      <th>Tasa mensual</th>
+                      <th>Tasa acum.</th>
+                      <th>Disponib. acum.</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${rowsHtml}
+                    <tr class="total-row">
+                      <td class="left">${c.year} *</td>
+                      <td>${fmtInt(h.curYearReports)}</td>
+                      <td>${fmtInt(h.curYearObs)}</td>
+                      ${totalSinVisCell}
+                      <td>${fmtPct(h.curYearFailRate, 2)}</td>
+                      <td>${fmtPct(h.curYearFailRate, 2)}</td>
+                      <td>${fmtPct(h.curYearFuncRate, 2)}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="footnote">${esc(partialFoot)}</div>
+
+              <div class="method-compact-box">
+                <div class="method-compact-title">Criterio de cálculo y cobertura</div>
+                <div><strong>Fórmula:</strong> Disponibilidad = 100% − (Σ cámaras sin visual / Σ cámaras base × 100). ${esc(h.methodSummary || '')}</div>
+                <div style="margin-top:2px;color:#607488;">Fuente: Registros semanales de monitoreo Omnifish.</div>
+              </div>
+            </div>
+            ${renderFooter(c, 4)}
+          </section>`;
+      }
+
+      // ===================== RENDER PRINCIPAL =====================
+      function renderTabs() {
+        tabsEl.innerHTML = Object.keys(DATA.companies).map(k => {
+          const comp = DATA.companies[k];
+          return `<button type="button" class="tab-btn ${k === currentKey ? 'active' : ''}" data-key="${k}">${esc(comp.name)}</button>`;
+        }).join('');
+
+        tabsEl.querySelectorAll('.tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            currentKey = btn.dataset.key;
+            renderTabs();
+            renderCompany(currentKey);
+          });
+        });
+      }
+
+      function applyEditState() {
+        document.body.classList.toggle('editable-on', editMode);
+        btnEdit.classList.toggle('editing-on', editMode);
+        btnEdit.textContent = editMode ? '✅ Terminar edición' : '✏️ Editar textos';
+        btnReset.style.display = editMode ? 'inline-flex' : 'none';
+
+        root.querySelectorAll('.editable-field').forEach(el => {
+          el.contentEditable = editMode ? 'true' : 'false';
+        });
+      }
+
+      function renderCompany(cKey) {
+        const c = DATA.companies[cKey];
+        if (!c) return;
+        document.title = `Reporte Ejecutivo ${c.name} ${c.year} Semana ${c.weekNum}`;
+        root.innerHTML =
+          renderPage1(c) +
+          renderPage2(c) +
+          renderPage3(c) +
+          renderPage4(c);
+
+        root.querySelectorAll('.editable-field').forEach(el => {
+          el.addEventListener('input', () => {
+            const fId = el.dataset.field;
+            if (!customEdits[cKey]) customEdits[cKey] = {};
+            customEdits[cKey][fId] = el.innerText.trim();
+          });
+        });
+
+        applyEditState();
+      }
+
+      btnEdit.addEventListener('click', () => {
+        editMode = !editMode;
+        applyEditState();
+      });
+
+      btnReset.addEventListener('click', () => {
+        delete customEdits[currentKey];
+        renderCompany(currentKey);
+      });
+
+      btnPrint.addEventListener('click', () => {
+        if (editMode) {
+          editMode = false;
+          applyEditState();
+        }
+        window.print();
+      });
+
+      renderTabs();
+      renderCompany(currentKey);
+    })();
+  </script>
+</body>
+</html>
